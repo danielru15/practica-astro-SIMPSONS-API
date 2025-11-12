@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from '../layout/Layout.astro';
+import CharacterPge from "../components/CharacterPge.astro";
+
+interface Props {
+    name: string;
+    description: string;
+}
+
+const { name, description } = Astro.props;
+
+export const getStaticPaths = (async () => {
+        const response = await fetch('https://thesimpsonsapi.com/api/characters');
+        const data = await response.json();
+        const paths = [];
+
+        // data.count is the maximum id
+        for (let id = 1; id <= data.count; id++) {
+            paths.push({ params: { id: id.toString() } });
+        }
+
+        return paths;
+}) satisfies GetStaticPaths;
+
+const { id } = Astro.params;
+
+---
+
+<Layout title={name || ''} description={description || ''}>
+	<CharacterPge id={id}/>
+</Layout>

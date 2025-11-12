@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import GeneroEdad from './GeneroEdad.astro';
+import GenerarFrase from './GenerarFrase.astro';
+
+interface Props {
+    id: string;
+}
+
+const { id } = Astro.props;
+
+const response = await fetch(`https://thesimpsonsapi.com/api/characters/${id}`);
+const data = await response.json();
+
+---
+
+<div class="min-h-screen py-16">
+	<div class="container mx-auto px-6">
+		<!-- Botón de regreso -->
+		<div class="mb-8">
+			<a 
+				href="/" 
+				class="inline-flex items-center gap-2 text-gray-600 hover:text-yellow-600 transition-colors duration-300 font-medium"
+			>
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+				</svg>
+				Volver a personajes
+			</a>
+		</div>
+
+		<!-- Contenido del personaje -->
+		<div class="max-w-6xl mx-auto">
+			<div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl border border-gray-200/50 overflow-hidden">
+				<div class="grid lg:grid-cols-2 gap-0">
+					<!-- Imagen del personaje -->
+					<div class="aspect-square lg:aspect-auto bg-linear-to-br from-yellow-50 to-orange-50 p-8 flex items-center justify-center">
+						<Image 
+							class="w-full h-96 object-contain rounded-2xl shadow-lg"
+							src={`https://cdn.thesimpsonsapi.com/200${data.portrait_path}`}
+							alt={data.name}
+							width={400}
+							height={400}
+						/>
+					</div>
+					
+					<!-- Información del personaje -->
+					<div class="p-8 lg:p-12 flex flex-col justify-center">
+						<h1 class="text-4xl lg:text-6xl font-bold text-gray-800 mb-6">
+							{data.name}
+						</h1>
+						
+						<div class="space-y-6">
+							<div>
+								<h3 class="text-xl font-semibold text-gray-700 mb-3">Ocupación</h3>
+								<p class="text-gray-600 text-lg">{data.occupation}</p>
+							</div>
+
+							<div>
+								<h3 class="text-xl font-semibold text-gray-700 mb-3">Descripción</h3>
+								<p class="text-gray-600 text-lg">{data.description}</p>
+							</div>
+                            
+							{data.age && (
+								<GeneroEdad age={data.age} gender={data.gender} />
+							)}
+							
+                            {data.birthdate && (
+                                <div>
+                                    <h3 class="text-xl font-semibold text-gray-700 mb-3">🎂Cumpleaños</h3>
+                                    <p class="text-gray-600 text-lg"> {data.birthdate}</p>
+                                </div>
+                            )}
+							
+							
+							{data.phrases && data.phrases.length > 0 && (
+								<GenerarFrase    phrases={data.phrases} />
+							)}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

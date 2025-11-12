@@ -1,0 +1,43 @@
+---
+interface Props {
+	age: number | null;
+	gender: string | null;
+}
+
+const { age, gender } = Astro.props;
+
+// Si alguna propiedad es null, no renderizar nada
+if (age === null || gender === null) {
+	return null;
+}
+
+// Función para obtener icono de género
+const getGenderIcon = (gender: string) => {
+	const genderLower = gender.toLowerCase();
+	if (genderLower === 'male' || genderLower === 'm') return '♂️';
+	if (genderLower === 'female' || genderLower === 'f') return '♀️';
+	return '⚧️';
+};
+
+// Función para obtener icono de edad
+const getAgeIcon = (age: number) => {
+	if (age < 13) return '👶';
+	if (age < 18) return '🧒';
+	if (age < 60) return '👤';
+	return '👴';
+};
+
+const genderIcon = getGenderIcon(gender);
+const ageIcon = getAgeIcon(age);
+---
+
+<div class="flex flex-col gap-2">
+	<p class="flex items-center gap-2 m-0">
+		<span class="text-2xl">{ageIcon}</span>
+		<span>Edad: {age} años</span>
+	</p>
+	<p class="flex items-center gap-2 m-0">
+		<span class="text-2xl">{genderIcon}</span>
+		<span>Género: {gender}</span>
+	</p>
+</div>
